@@ -8,13 +8,16 @@ comprobado y qué no.
 
 ## 1. Qué es
 
-Una web estática en la que cada persona invitada entra con su cuenta de MAPIT
+Una web estática en la que cada persona entra con su cuenta de MAPIT
 (la app que localiza la moto) y ve las estadísticas de sus propias rutas.
 
 - No tiene servidor propio. Es un cliente de un servicio aparte, ya
-  desplegado, solo por invitación y con un máximo de 10 usuarios (repo
-  `honda-mapit-mcp`, documento `docs/multiuser-production.md`). Ese servicio
-  ofrece herramientas de solo lectura por `POST /mcp`.
+  desplegado (repo `honda-mapit-mcp`), que ofrece herramientas de solo
+  lectura por `POST /mcp`. Ese servicio tiene dos despliegues: uno por
+  invitación, con un máximo de 10 usuarios (`docs/multiuser-production.md`),
+  y otro abierto, sin invitación, con un cupo de personas y un pase
+  anti-robots antes del login (`docs/public-web.md`, apartado 18). La web
+  publicada usa el abierto.
 - El navegador inicia sesión en el login del servicio (Amazon Cognito, flujo
   de código de autorización con PKCE, cliente público sin secreto) y llama a
   las herramientas con el token de acceso.
@@ -31,7 +34,7 @@ las decisiones anotadas aquí.
 
 | Tema | Decisión |
 |---|---|
-| Forma | Web estática en un repo propio y público, publicada con el modo `cloudflare` en Cloudflare Pages con cabeceras de seguridad propias (apartado 17). GitHub Pages solo redirige allí desde el 2026-11-18. |
+| Forma | Web estática en un repo propio y público, publicada con el modo `cloudflare` en Cloudflare Pages con cabeceras de seguridad propias (apartado 17), contra el servicio abierto (apartado 18). La publicación en GitHub Pages está desactivada desde el 2026-11-18 y su dirección no sirve nada. |
 | Alcance | Una sola página que se desplaza, con secciones numeradas (Resumen, Ritmo, Hábitos, Rutas con el mapa y la lista, Atlas, Taller) bajo una barra fija; la primera versión tenía tres pestañas (Resumen, Mapa, Rutas). Tarjeta para compartir solo con cifras, modo demo sin login. |
 | Fuera | Sección de territorio, filtros de «geometría inferida», exportación JSON. (Las fuentes incrustadas estuvieron fuera hasta D-025: ver «Aspecto». El atlas 3D estuvo fuera hasta el apartado 15.) |
 | Velocidad máxima | Se enseña en cada ruta (lista, mapa y CSV), nunca en la tarjeta para compartir, porque la tarjeta sale de la web. Desde el 2026-11-10; antes estaba fuera en cualquier parte. |
@@ -1716,14 +1719,13 @@ apartado 4:
 - El modo `production` y su entrada de `environments.config.json` no
   cambian: el código por invitación sigue ahí y la CI lo construye y
   comprueba (`npm run build`), pero no se publica en ninguna parte.
-- `cloudflare` es solo demo en `environments.config.json` porque la
-  dirección de retorno del login tiene que estar dada de alta en el
-  servicio, carácter a carácter, y la de `pages.dev` solo lo estará en el
-  despliegue abierto de producción, que aún no existe. Su entrada ya lleva
-  `access: "public"` y esa dirección en `redirectUri` y `logoutUri`, con
-  los cuatro valores del servicio vacíos: así sigue siendo solo demo
-  (test). Qué falta para abrirla, en el apartado 18, «Abrir producción».
-  Con un botón «Entrar» antes de eso, el login respondería con un error.
+- `cloudflare` usa el despliegue abierto de producción desde el
+  2026-11-17: su entrada de `environments.config.json` lleva
+  `access: "public"`, `https://my-ride-log.pages.dev/` en `redirectUri` y
+  `logoutUri`, y los cuatro valores del servicio (`mcpUrl`, `loginDomain`,
+  `webClientId` y `turnstileSiteKey`). Esa dirección tiene que estar dada
+  de alta en el servicio carácter a carácter. Cómo se abrió, en el
+  apartado 18, «Abrir producción».
 - La CI construye las dos.
 - `.github/workflows/cloudflare-pages.yml` publica en Cloudflare Pages al
   cambiar `main` (o a mano): las mismas comprobaciones que la CI,

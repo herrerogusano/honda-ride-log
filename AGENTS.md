@@ -1,8 +1,10 @@
 # Agent guide
 
 Static web (Vite + TypeScript, no framework) that shows a rider their own
-route statistics. It is a browser client of a separate invitation-only
-service; it has no backend. **Read `docs/PLAN.md` first**: it holds the
+route statistics. It is a browser client of a separate service; it has no
+backend. The published site (Cloudflare Pages) uses the service's open
+deployment; the invitation build is still built but not published
+(`docs/PLAN.md`, sections 17 and 18). **Read `docs/PLAN.md` first**: it holds the
 decisions, the privacy rules, the design and the checked and unchecked
 technical facts.
 
